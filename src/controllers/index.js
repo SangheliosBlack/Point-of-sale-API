@@ -1,4 +1,7 @@
 export {default as AuthController } from "./authController.js"
+export { default as CategoriesController } from './categoriesController.js';
+export { default as ProductsController } from './productsController.js';
+export { default as InventoryController } from './inventoryController.js';
 /*
 export * from "./clientesController.js"
 export * from "./empleadosController.js"

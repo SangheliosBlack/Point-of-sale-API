@@ -10,7 +10,6 @@ import apiLimiter  from '../middlewares/apiLimiter.js';
 import RateLimitConfig from '../constants/rateLimitConfig.js';
 import emailLoginLimiter from '../middlewares/emailLoginlimiter.js';
 import validateSchema from '../middlewares/validate-schema.js';
-import { avatarUpload } from '../config/multer.js';
 import validator from '../validators/user/index.js';
 const router = Router();
 
@@ -64,9 +63,6 @@ router.patch('/me/password', (req, res, next) => {
     delete req.body.confirm_password;
     next();
 }, validateSchema(validator.passwordChangeValidator), AuthController.updateCurrentPassword);
-router.post('/me/avatar', avatarUpload.single('avatar'), AuthController.uploadCurrentAvatar);
-router.delete('/me/avatar', AuthController.deleteCurrentAvatar);
-
 router.post('/api-keys',checkPermissions('read','all'),AuthController.createApiKey);
 
 export default router;

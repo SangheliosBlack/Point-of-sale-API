@@ -10,7 +10,6 @@ import morgan from 'morgan';
 import cors from 'cors';
 import mongoose from 'mongoose';
 import http from 'http';
-import fs from 'fs';
 
 import globalErrorHandler from'./src/controllers/errorController.js';
 import {initializeSocketServer} from './src/sockets/socket.js';
@@ -39,27 +38,15 @@ class Server {
         this.app = express();
         this.server = http.createServer(this.app);
         this.port = process.env.PORT || 3000;
-        this.apiVersion = `/api/${process.env.API_VERSION || 'v1'}`;
+        this.apiVersion = '/api';
 
         this.io = initializeSocketServer(this.server, corsOptions);
-
-        this.initStorage();
 
         this.middlewares();
         this.conectarDB();
         this.routes();
 
     }
-
-    initStorage() {
-      const uploadDir = path.join(process.cwd(), "uploads/invoices");
-
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
-        console.log("📁 Upload directory created:", uploadDir);
-      }
-    }
-
 
     async conectarDB(){
 
@@ -163,7 +150,7 @@ class Server {
           const message = `Server running on port ${this.port} || ${this.apiVersion}`;
           logger.info(message);
           // Keep the startup message visible even when a configured transport
-          // (for example Datadog) is unavailable.
+          // is unavailable.
           console.log(message);
 
         });
@@ -210,7 +197,6 @@ class Server {
           const clientIp = res.locals.clientIp || req.ip || 'unknown';
           const userAgent = res.locals.userAgent || req.headers['user-agent'] || 'unknown';
 
-          // Log estructurado - usando atributos estándar de Datadog
           logger.info('API Request', {
             'http.status_code': res.statusCode,
             'http.method': req.method,

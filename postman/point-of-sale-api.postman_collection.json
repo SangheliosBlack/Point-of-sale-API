@@ -1,0 +1,118 @@
+{
+  "info": {
+    "_postman_id": "point-of-sale-api-mvp",
+    "name": "Point-of-sale API MVP",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" },
+    { "key": "categoryId", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "paymentMethodId", "value": "" },
+    { "key": "clientId", "value": "" },
+    { "key": "orderId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Create user",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"name\":\"POS Admin\",\"phone\":\"5512345678\",\"email\":\"admin@example.com\",\"password\":\"Password1!\"}" },
+            "url": "{{baseUrl}}/auth/createUser"
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.data?.accessToken) pm.collectionVariables.set('token', json.data.accessToken);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"identifier\":\"4741030509\",\"password\":\"Password1!\"}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Categories",
+      "item": [
+        { "name": "List categories", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/categories" } },
+        { "name": "Create category", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Bebidas\",\"description\":\"Productos líquidos\",\"imageUrl\":\"https://example.com/images/bebidas.jpg\"}" }, "url": "{{baseUrl}}/categories" } }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        { "name": "List products", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/products" } },
+        { "name": "Low stock", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/products/low-stock" } },
+        { "name": "Create product", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Coca-Cola 600ml\",\"sku\":\"REF-001\",\"barcode\":\"750000000001\",\"price\":18.5,\"cost\":12,\"stock\":50,\"minStock\":10,\"category\":\"{{categoryId}}\"}" }, "url": "{{baseUrl}}/products" } }
+      ]
+    },
+    {
+      "name": "Inventory",
+      "item": [
+        { "name": "Adjust stock", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"product\":\"{{productId}}\",\"quantity\":10,\"type\":\"purchase\",\"reason\":\"Carga inicial\"}" }, "url": "{{baseUrl}}/inventory/adjustments" } },
+        { "name": "Low stock", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/inventory/low-stock" } }
+      ]
+    },
+    {
+      "name": "Payment methods",
+      "item": [
+        { "name": "List payment methods", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/payment-methods" } },
+        { "name": "Create payment method", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"name\":\"Efectivo\",\"code\":\"cash\"}" }, "url": "{{baseUrl}}/payment-methods" } }
+      ]
+    },
+    {
+      "name": "Cash register",
+      "item": [
+        { "name": "Open cash register", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"openingAmount\":500}" }, "url": "{{baseUrl}}/cash-registers/open" } },
+        { "name": "Current cash register", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/cash-registers/current" } }
+      ]
+    },
+    {
+      "name": "Clients",
+      "item": [
+        {
+          "name": "Create client",
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "const client = json.data?.client ?? json.data;", "if (client?.id) pm.collectionVariables.set('clientId', client.id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"nombre\":\"Cliente mostrador\",\"contacto\":\"5512345678\",\"correo\":\"cliente@example.com\"}" },
+            "url": "{{baseUrl}}/clients"
+          }
+        },
+        { "name": "List clients", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/clients" } },
+        { "name": "Get client", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/clients/{{clientId}}" } }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Create order",
+          "event": [{ "listen": "test", "script": { "exec": ["const json = pm.response.json();", "if (json.data?.id) pm.collectionVariables.set('orderId', json.data.id);"] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\"type\":\"TAKEAWAY\",\"customerId\":\"{{clientId}}\",\"items\":[{\"productId\":\"{{productId}}\",\"quantity\":1,\"note\":\"\"}],\"note\":\"\"}" },
+            "url": "{{baseUrl}}/orders"
+          }
+        },
+        { "name": "List orders", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/orders" } },
+        { "name": "Get order", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/orders/{{orderId}}" } },
+        { "name": "Send to kitchen", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"SENT_TO_KITCHEN\"}" }, "url": "{{baseUrl}}/orders/{{orderId}}/status" } },
+        { "name": "Start preparation", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"PREPARING\"}" }, "url": "{{baseUrl}}/orders/{{orderId}}/status" } },
+        { "name": "Mark ready", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"READY\"}" }, "url": "{{baseUrl}}/orders/{{orderId}}/status" } },
+        { "name": "Mark delivered", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"status\":\"DELIVERED\"}" }, "url": "{{baseUrl}}/orders/{{orderId}}/status" } },
+        { "name": "Pay order", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\"paymentMethodId\":\"{{paymentMethodId}}\",\"amount\":18.5}" }, "url": "{{baseUrl}}/orders/{{orderId}}/payments" } },
+        { "name": "Sales summary", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }], "url": "{{baseUrl}}/reports/sales-summary" } }
+      ]
+    }
+  ]
+}

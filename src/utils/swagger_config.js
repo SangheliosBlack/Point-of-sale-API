@@ -19,7 +19,7 @@ const options = {
       },
       
       host: `localhost:${process.env.PORT || 3000}`,
-      basePath: `/api/${process.env.API_VERSION}`,
+      basePath: '/api',
       produces: ['application/json'],
       schemes: ['http', 'https'],
       servers: [

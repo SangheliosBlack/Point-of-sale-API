@@ -12,11 +12,8 @@ import ApiKey from '../models/apiKey.js';
 import crypto from 'crypto';
 
 import RefreshToken  from "../models/refreshToken.js";
-import UploadService from "../services/azureUploadService.js";
 
 import {UAParser} from 'ua-parser-js';
-import { create } from "domain";
-import { extname } from "path";
 
 const MAX_SESSIONS = 5;
 
@@ -137,39 +134,6 @@ const AuthController = {
     user.password = req.body.newPassword;
     await user.save();
     return res.sendResponse('Password updated successfully', 200);
-  }),
-  uploadCurrentAvatar: catchAsync(async (req, res, next) => {
-    const user = await User.findById(req.user.id);
-    if (!user) return res.sendResponse('User not found', 404);
-    if (!req.file) return res.sendResponse('You must upload an avatar', 400);
-
-    const extension = extname(req.file.originalname).toLowerCase();
-    const blobName = `avatars/${user.id}-${crypto.randomUUID()}${extension}`;
-    const avatarUrl = await UploadService.uploadBuffer(
-      req.file.buffer,
-      blobName,
-      req.file.mimetype
-    );
-    const previousAvatar = user.avatarUrl;
-    user.avatarUrl = avatarUrl;
-    try {
-      await user.save();
-    } catch (error) {
-      await UploadService.deleteFile(avatarUrl).catch(() => {});
-      throw error;
-    }
-    if (previousAvatar) await UploadService.deleteFile(previousAvatar).catch(() => {});
-    return res.sendResponse('Avatar uploaded successfully', 200, { avatarUrl });
-  }),
-  deleteCurrentAvatar: catchAsync(async (req, res, next) => {
-    const user = await User.findById(req.user.id);
-    if (!user) return res.sendResponse('User not found', 404);
-    if (!user.avatarUrl) return res.sendResponse('Avatar not found', 404);
-
-    await UploadService.deleteFile(user.avatarUrl);
-    user.avatarUrl = undefined;
-    await user.save();
-    return res.sendResponse('Avatar deleted successfully', 200);
   }),
   crearUsuario: catchAsync(async (req, res, next) => {
 

@@ -1,5 +1,3 @@
-const apiVersion = process.env.API_VERSION || 'v1';
-
 const responseSchema = {
   type: 'object',
   properties: {
@@ -17,9 +15,9 @@ const swaggerSpec = {
   info: {
     title: 'Server Template API',
     version: '1.0.0',
-    description: 'Generic API foundation with authentication, users, uploads, notifications and SMS.',
+    description: 'Generic API foundation with authentication, users, notifications and SMS.',
   },
-  servers: [{ url: `/api/${apiVersion}` }],
+  servers: [{ url: '/api' }],
   components: {
     securitySchemes: {
       bearerAuth: {
